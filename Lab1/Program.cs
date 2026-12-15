@@ -9,7 +9,7 @@ Console.WriteLine("3 - Вычислить функцию по варианту")
 Console.WriteLine("4 - Ряд Тейлора для sin(x)");
 Console.Write("Ваш выбор: ");
 
-string? choice = Console.ReadLine();
+string? choice = Console.ReadLine()?.Trim();
 
 switch (choice)
 {
@@ -81,7 +81,8 @@ switch (choice)
         break;
 }
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 static BigInteger Factorial(int n)
 {
