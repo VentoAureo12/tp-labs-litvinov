@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Globalization;
+using System.Numerics;
 
 // Лабораторная работа №1 (Вариант 1)
 Console.WriteLine("Выберите действие:");
@@ -43,7 +44,19 @@ switch (choice)
         }
         break;
     case "3":
-        Console.WriteLine("Задание 3 (в разработке)");
+        Console.Write("Введите вещественное число x: ");
+        if (TryParseDouble(Console.ReadLine(), out double xFunc))
+        {
+            double result = CalculateFunction(xFunc);
+            if (double.IsNaN(result) || double.IsInfinity(result))
+                Console.WriteLine("Ошибка: функция не определена при данном значении x.");
+            else
+                Console.WriteLine($"Результат функции: {result}");
+        }
+        else
+        {
+            Console.WriteLine("Ошибка: введено не число.");
+        }
         break;
     case "4":
         Console.WriteLine("Задание 4 (в разработке)");
@@ -75,4 +88,28 @@ static BigInteger[] GetFibonacci(int n)
     }
 
     return sequence;
+}
+
+static bool TryParseDouble(string? input, out double value)
+{
+    value = 0;
+    if (string.IsNullOrWhiteSpace(input))
+        return false;
+
+    string normalized = input.Trim().Replace(',', '.');
+    return double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
+        && double.IsFinite(value);
+}
+
+static double CalculateFunction(double x)
+{
+    // Вариант 1: sqrt(ln(4/3)) + (x + 9/7) - exp(sin(1.3*x - 0.7))
+    double lnValue = Math.Log(4.0 / 3.0);
+    if (lnValue < 0)
+        return double.NaN;
+
+    double sqrtPart = Math.Sqrt(lnValue);
+    double linearPart = x + 9.0 / 7.0;
+    double expPart = Math.Exp(Math.Sin(1.3 * x - 0.7));
+    return sqrtPart + linearPart - expPart;
 }
