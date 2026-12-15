@@ -59,7 +59,22 @@ switch (choice)
         }
         break;
     case "4":
-        Console.WriteLine("Задание 4 (в разработке)");
+        Console.Write("Введите угол x (в радианах) для ряда Тейлора: ");
+        if (TryParseDouble(Console.ReadLine(), out double xTaylor))
+        {
+            const double epsilon = 1e-6;
+            var (taylorSum, termsCount) = TaylorSin(xTaylor, epsilon);
+            double mathSin = Math.Sin(xTaylor);
+
+            Console.WriteLine($"Сумма ряда Тейлора: {taylorSum}");
+            Console.WriteLine($"Math.Sin({xTaylor}): {mathSin}");
+            Console.WriteLine($"Разница: {Math.Abs(taylorSum - mathSin)}");
+            Console.WriteLine($"Количество просуммированных членов: {termsCount}");
+        }
+        else
+        {
+            Console.WriteLine("Ошибка: введено не число.");
+        }
         break;
     default:
         Console.WriteLine("Недопустимый выбор!");
@@ -112,4 +127,30 @@ static double CalculateFunction(double x)
     double linearPart = x + 9.0 / 7.0;
     double expPart = Math.Exp(Math.Sin(1.3 * x - 0.7));
     return sqrtPart + linearPart - expPart;
+}
+
+static (double Sum, int TermsCount) TaylorSin(double x, double epsilon = 1e-6)
+{
+    // Приводим x к [-pi, pi], чтобы избежать потери точности при больших значениях x
+    double xReduced = Math.IEEERemainder(x, 2.0 * Math.PI);
+
+    double sum = 0.0;
+    int termsCount = 0;
+    int k = 0;
+
+    while (true)
+    {
+        int power = 2 * k + 1;
+        double sign = (k % 2 == 0) ? 1.0 : -1.0;
+        double term = sign * Math.Pow(xReduced, power) / (double)Factorial(power);
+
+        if (Math.Abs(term) <= epsilon)
+            break;
+
+        sum += term;
+        termsCount++;
+        k++;
+    }
+
+    return (sum, termsCount);
 }
